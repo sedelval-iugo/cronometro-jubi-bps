@@ -514,13 +514,76 @@
         min-height: 235px;
       }
     }
+    body {
+      --text: #153c34;
+      --muted: #536b63;
+      --primary: #107254;
+      --primary-dark: #08533d;
+      --panel-strong: #edf5ef;
+      --line: #d6e3db;
+      --accent: #b32e42;
+      background:
+        radial-gradient(circle, #ffffff55 1px, transparent 2px) 0 0 / 79px 97px,
+        radial-gradient(circle, #fff9 1px, transparent 1.6px) 25px 17px / 131px 117px,
+        linear-gradient(135deg, #135848, #062f2b 70%);
+    }
+
+    h1 { color: #fffaf0; }
+    .subtitle { color: #d5ede2; }
+    .status-pill, .panel { background: #fffdf8; }
+    .panel { border-radius: 16px; }
+    .timer-wrap {
+      background: linear-gradient(#123f40, #27766a);
+      border-radius: 12px;
+      isolation: isolate;
+    }
+    .winter {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    .progress-ring {
+      box-shadow: 0 0 0 3px #ffe1a0, 0 6px 24px #03282055;
+    }
+    .btn.primary { background: #b52d40; border-color: #b52d40; }
+    .btn.primary:hover { background: #912235; }
+    @media (max-width: 560px) {
+      .timer-wrap { min-height: 274px; }
+      .winter .inner-baubles { display: none; }
+    }
+    .snowfall {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .snowfall span {
+      position: absolute;
+      top: -10px;
+      width: var(--size);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 0 3px #b5dedf;
+      animation: snowfall linear infinite;
+    }
+    @keyframes snowfall {
+      from { transform: translateX(-2vw); }
+      50% { transform: translate(2vw, 50vh); }
+      to { transform: translate(-2vw, calc(100vh + 20px)); }
+    }
+    @media (prefers-reduced-motion: reduce), print {
+      .snowfall { display: none; }
+    }
   </style>
 </head>
 <body>
   <main class="app">
     <header>
       <div>
-        <h1>Cronometro Jubi BPS</h1>
+        <h1>Cronómetro Jubi BPS <span aria-hidden="true">🎄</span></h1>
         <p class="subtitle">Controla el tiempo por persona, ajusta el contador en vivo y suma participantes durante la sesion.</p>
       </div>
       <div class="status-pill" aria-live="polite">
@@ -554,6 +617,44 @@
         </div>
 
         <div class="timer-wrap">
+          <svg class="winter" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="snow" width="108" height="89" patternUnits="userSpaceOnUse" fill="#fff">
+                <circle cx="12" cy="55" r="2"/>
+                <circle cx="92" cy="20" r="1.5"/>
+                <circle cx="47" cy="12" r="1"/>
+                <circle cx="70" cy="73" r="1.4"/>
+                <path fill="#ffe4a1" d="M45 34l2 8 6 2-6 2-2 8-2-8-6-2 6-2z"/>
+              </pattern>
+              <g id="pine">
+                <path fill="#0a493e" d="M0-115L-23-68H-14L-33-35H-21L-43 0H43L21-35H33L14-68H23Z"/>
+                <path fill="#e3f6ed" d="M0-115L-19-76L-6-85L2-79L14-86ZM-14-68L-26-47L-10-56L0-50L16-57L26-47L14-68ZM-21-35L-35-13L-14-24L0-17L17-25L35-13L21-35Z"/>
+              </g>
+              <g id="woods">
+                <use href="#pine" transform="translate(122 0) scale(.8)"/>
+                <use href="#pine" transform="translate(45 0) scale(1.25)"/>
+                <use href="#pine" transform="translate(86 0) scale(.63)"/>
+                <path fill="#c4e4da" d="M0-26Q55-22 190 0H0Z"/>
+                <path fill="#f6fffa" d="M0-12Q95-24 225 0H0Z"/>
+              </g>
+              <g id="ornaments">
+                <path stroke="#ffdc91" d="M25 0V35"/>
+                <circle cx="25" cy="40" r="10" fill="#ffcc73"/>
+                <g class="inner-baubles">
+                <path stroke="#ffdc91" d="M78 0V69M125 0V26"/>
+                <circle cx="125" cy="32" r="8" fill="#ffcc73"/>
+                <rect x="73" y="64" width="10" height="8" fill="#ffcf74"/>
+                <circle cx="78" cy="85" r="16" fill="#d4394d"/>
+                <path stroke="#fff0c9" stroke-width="3" fill="none" d="M63 84l6 4 9-6 9 6 6-4"/>
+                </g>
+              </g>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#snow)"/>
+            <use href="#ornaments"/>
+            <use href="#ornaments" x="-100%" transform="scale(-1 1)"/>
+            <use href="#woods" y="100%"/>
+            <use href="#woods" x="-100%" y="100%" transform="scale(-1 1)"/>
+          </svg>
           <div id="progressRing" class="progress-ring">
             <div class="time-readout">
               <div id="timeLeft" class="time-main">03:00</div>
@@ -1095,6 +1196,22 @@
 
     renderAdjustmentButtons();
     render();
+  </script>
+  <div class="snowfall" aria-hidden="true"></div>
+  <script>
+    const snowfall = document.querySelector(".snowfall");
+    const flakeCount = Math.min(120, Math.ceil(window.innerWidth / 12));
+    for (let i = 0; i < flakeCount; i++) {
+      const flake = document.createElement("span");
+      const depth = Math.random();
+      const duration = 18 - depth * 10;
+      flake.style.left = Math.random() * 100 + "%";
+      flake.style.setProperty("--size", 2 + depth * 4 + "px");
+      flake.style.opacity = 0.35 + depth * 0.45;
+      flake.style.animationDuration = duration + "s";
+      flake.style.animationDelay = -Math.random() * duration + "s";
+      snowfall.append(flake);
+    }
   </script>
 </body>
 </html>
